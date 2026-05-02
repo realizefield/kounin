@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>GAMBA – 高認対策コース</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0D1B2A;
+  --blue: #1565C0;
+  --accent: #FF6D00;
+  --gold: #FFB300;
+  --green: #00C853;
+  --red: #F44336;
+  --purple: #7C4DFF;
+  --teal: #00897B;
+  --card: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.1);
+  --text: #ECEFF1;
+  --muted: rgba(236,239,241,0.55);
+  --r: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 80% 10%, rgba(21,101,192,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse at 10% 85%, rgba(124,77,255,0.1) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,27,42,0.95); backdrop-filter: blur(12px);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.back-btn {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; cursor: pointer; flex-shrink: 0;
+}
+.topbar-logo {
+  font-family: 'Bebas Neue', cursive; font-size: 22px; letter-spacing: 3px;
+  background: linear-gradient(135deg, #FFB300, #FF6D00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.topbar-title { font-size: 14px; font-weight: 700; flex: 1; }
+
+/* SCREENS */
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: block; animation: fadeUp 0.35s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* STEP INDICATOR */
+.steps {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; padding: 16px 20px 0;
+}
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  flex-shrink: 0;
+}
+.step-dot.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.step-dot.done   { background: var(--green); border-color: var(--green); color: #fff; }
+.step-line { flex: 1; height: 2px; background: var(--border); max-width: 48px; }
+.step-line.done { background: var(--green); }
+
+/* CARD */
+.wrap { padding: 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px; margin-bottom: 14px;
+}
+.card-title {
+  font-size: 13px; font-weight: 700; letter-spacing: 1px;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 12px;
+}
+
+/* INFO BANNER */
+.info-banner {
+  background: rgba(255,179,0,0.1); border: 1px solid rgba(255,179,0,0.3);
+  border-radius: 10px; padding: 12px 14px;
+  font-size: 12px; line-height: 1.6; color: #FFE082;
+  margin-bottom: 16px;
+}
+.info-banner strong { color: var(--gold); }
+
+/* SCHEDULE CARD */
+.sched-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.sched-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+}
+.sched-round {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  background: var(--blue); color: #fff; border-radius: 10px;
+  padding: 2px 8px; margin-bottom: 8px;
+}
+.sched-row { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.sched-row strong { color: var(--text); font-size: 12px; }
+
+/* EXAM STATUS SELECT */
+.subj-section { margin-bottom: 20px; }
+.subj-section-title {
+  font-size: 12px; font-weight: 700; color: var(--muted);
+  letter-spacing: 1px; text-transform: uppercase;
+  margin-bottom: 8px; padding-left: 2px;
+  display: flex; align-items: center; gap: 6px;
+}
+.subj-list { display: flex; flex-direction: column; gap: 8px; }
+.subj-row {
+  display: flex; align-items: center;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; gap: 10px;
+  transition: border-color 0.2s;
+}
+.subj-row.required { border-left: 3px solid var(--blue); }
+.subj-icon { font-size: 18px; flex-shrink: 0; }
+.subj-name { flex: 1; font-size: 14px; font-weight: 500; }
+.subj-note { font-size: 10px; color: var(--muted); }
+.status-select {
+  display: flex; gap: 4px;
+}
+.status-btn {
+  padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); cursor: pointer; font-family: 'Noto Sans JP', sans-serif;
+  transition: all 0.15s; white-space: nowrap;
+}
+.status-btn.sel-need   { background: rgba(21,101,192,0.3); border-color: var(--blue); color: #90CAF9; }
+.status-btn.sel-exempt { background: rgba(0,200,83,0.2); border-color: var(--green); color: #69F0AE; }
+.status-btn.sel-pass   { background: rgba(255,179,0,0.2); border-color: var(--gold); color: #FFE082; }
+
+/* RIKA SPECIAL */
+.rika-option {
+  background: rgba(21,101,192,0.08); border: 1px solid rgba(21,101,192,0.25);
+  border-radius: 12px; padding: 14px; margin-bottom: 8px;
+}
+.rika-option-title { font-size: 12px; color: #90CAF9; font-weight: 700; margin-bottom: 8px; }
+.rika-choice {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; margin-bottom: 6px; transition: border-color 0.2s;
+}
+.rika-choice:last-child { margin-bottom: 0; }
+.rika-choice input[type="radio"] { accent-color: var(--blue); width: 16px; height: 16px; flex-shrink: 0; }
+.rika-choice-label { font-size: 12px; line-height: 1.5; color: var(--text); }
+.rika-choice:has(input:checked) { border-color: var(--blue); background: rgba(21,101,192,0.15); }
+
+/* NEXT BTN */
+.btn-next {
+  width: 100%; padding: 16px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  color: #fff; font-size: 16px; font-weight: 700;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  margin-top: 6px;
+}
+.btn-next:active { transform: scale(0.98); opacity: 0.9; }
+.btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ===== SCREEN 2: MY COURSES ===== */
+.my-courses-header {
+  text-align: center; padding: 20px 16px 0;
+}
+.my-courses-header h2 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+.my-courses-header p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.needed-count {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(21,101,192,0.2); border: 1px solid rgba(21,101,192,0.4);
+  border-radius: 20px; padding: 6px 14px; margin: 12px 0;
+  font-size: 13px; font-weight: 700; color: #90CAF9;
+}
+
+.course-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.course-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
+  overflow: hidden; transition: border-color 0.2s;
+}
+.course-card.selected { border-color: var(--blue); }
+.course-card-head {
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+}
+.course-icon {
+  width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.course-info { flex: 1; }
+.course-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.course-meta { font-size: 11px; color: var(--muted); }
+.course-price {
+  text-align: right;
+}
+.course-price-val { font-family: 'Bebas Neue', cursive; font-size: 22px; color: var(--gold); }
+.course-price-unit { font-size: 10px; color: var(--muted); }
+.course-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 2px solid var(--border); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+}
+.course-card.selected .course-check { background: var(--blue); border-color: var(--blue); }
+
+.course-detail {
+  padding: 0 16px 14px; display: none;
+  border-top: 1px solid var(--border);
+}
+.course-card.open .course-detail { display: block; padding-top: 12px; }
+.detail-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.chip {
+  background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+  border-radius: 20px; padding: 3px 10px; font-size: 11px; color: var(--muted);
+}
+.chip.hot { background: rgba(255,109,0,0.15); border-color: rgba(255,109,0,0.3); color: #FFAB91; }
+.sample-btn {
+  background: transparent; border: 1px solid var(--blue); border-radius: 8px;
+  color: #90CAF9; font-size: 12px; padding: 6px 14px;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer; margin-top: 4px;
+}
+
+/* CART SUMMARY */
+.cart-summary {
+  background: rgba(255,179,0,0.08); border: 1px solid rgba(255,179,0,0.25);
+  border-radius: var(--r); padding: 16px; margin-bottom: 14px;
+}
+.cart-title { font-size: 13px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+.cart-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; }
+.cart-total-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 1px solid rgba(255,179,0,0.2); padding-top: 10px; margin-top: 6px;
+}
+.cart-total-label { font-size: 14px; font-weight: 700; }
+.cart-total-val { font-family: 'Bebas Neue', cursive; font-size: 32px; color: var(--gold); }
+.cart-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+/* ===== SCREEN 3: CONFIRM ===== */
+.confirm-hero {
+  text-align: center; padding: 28px 20px 20px;
+}
+.confirm-icon { font-size: 56px; margin-bottom: 12px; }
+.confirm-title { font-size: 20px; font-weight: 900; margin-bottom: 8px; }
+.confirm-msg { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+.confirm-list { margin-bottom: 16px; }
+.confirm-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.confirm-item:last-child { border-bottom: none; }
+.confirm-item-icon { font-size: 20px; flex-shrink: 0; }
+.confirm-item-name { flex: 1; }
+.confirm-item-price { font-weight: 700; color: var(--gold); }
+
+.exam-schedule {
+  background: rgba(21,101,192,0.1); border: 1px solid rgba(21,101,192,0.25);
+  border-radius: 12px; padding: 14px; margin-bottom: 16px;
+}
+.exam-schedule-title { font-size: 12px; color: #90CAF9; font-weight: 700; margin-bottom: 10px; }
+.exam-row { font-size: 12px; color: var(--muted); margin-bottom: 5px; display: flex; gap: 8px; }
+.exam-row strong { color: var(--text); min-width: 60px; }
+
+.btn-purchase {
+  width: 100%; padding: 18px; border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #FF6D00, #FFB300);
+  color: #fff; font-size: 17px; font-weight: 900;
+  font-family: 'Noto Sans JP', sans-serif; cursor: pointer;
+  margin-bottom: 10px; transition: transform 0.15s;
+}
+.btn-purchase:active { transform: scale(0.98); }
+.btn-back-link {
+  display: block; text-align: center; font-size: 13px; color: var(--muted);
+  cursor: pointer; padding: 8px; text-decoration: underline;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="back-btn" onclick="goBack()">←</div>
+  <div class="topbar-logo">GAMBA</div>
+  <div class="topbar-title">高認対策コース</div>
+</div>
+
+<!-- ============ SCREEN 1: 試験日程 & 科目状況 ============ -->
+<div class="screen active" id="screen1">
+
+  <!-- ステップ -->
+  <div class="steps">
+    <div class="step-dot active" id="s1">1</div>
+    <div class="step-line" id="l1"></div>
+    <div class="step-dot" id="s2">2</div>
+    <div class="step-line" id="l2"></div>
+    <div class="step-dot" id="s3">3</div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- 試験日程 -->
+    <div class="info-banner">
+      <strong>⚠️ 令和8年度からの変更点</strong><br>
+      第1回試験より <strong>「情報」が必修</strong> として追加されました。理科は選択パターンにより <strong>2〜3科目</strong> 必要です。合格に必要な科目数が <strong>9〜10科目</strong> となります。
+    </div>
+
+    <div class="card-title">📅 令和8年度 試験日程</div>
+    <div class="sched-grid">
+      <div class="sched-card">
+        <div class="sched-round">第1回</div>
+        <div class="sched-row"><strong>試験日</strong></div>
+        <div class="sched-row" style="color:var(--text)">8/6（木）・8/7（金）</div>
+        <div class="sched-row" style="margin-top:6px"><strong>出願期間</strong></div>
+        <div class="sched-row">4/6〜5/13</div>
+        <div class="sched-row" style="margin-top:6px"><strong>結果通知</strong></div>
+        <div class="sched-row">9/1（予定）</div>
+      </div>
+      <div class="sched-card">
+        <div class="sched-round" style="background:var(--purple)">第2回</div>
+        <div class="sched-row"><strong>試験日</strong></div>
+        <div class="sched-row" style="color:var(--text)">11/7（土）・11/8（日）</div>
+        <div class="sched-row" style="margin-top:6px"><strong>出願期間</strong></div>
+        <div class="sched-row">7/21〜9/11</div>
+        <div class="sched-row" style="margin-top:6px"><strong>結果通知</strong></div>
+        <div class="sched-row">12/8（予定）</div>
+      </div>
+    </div>
+
+    <!-- 科目状況入力 -->
+    <div class="card-title">📋 あなたの科目状況を選んでください</div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.6;">
+      各科目のステータスを選択すると、必要なコースだけが自動表示されます。
+    </div>
+
+    <!-- 国語 -->
+    <div class="subj-section">
+      <div class="subj-section-title">📚 必修科目</div>
+      <div class="subj-list" id="requiredList">
+        <!-- JS で生成 -->
+      </div>
+    </div>
+
+    <!-- 理科 -->
+    <div class="subj-section">
+      <div class="subj-section-title">🔬 理科（選択）</div>
+      <div class="rika-option">
+        <div class="rika-option-title">履修パターンを選択してください</div>
+        <label class="rika-choice">
+          <input type="radio" name="rikaPattern" value="A" checked onchange="updateRika()">
+          <div class="rika-choice-label">
+            <strong>パターンA（2科目）</strong><br>
+            「科学と人間生活」＋「基礎」科目1つ
+          </div>
+        </label>
+        <label class="rika-choice">
+          <input type="radio" name="rikaPattern" value="B" onchange="updateRika()">
+          <div class="rika-choice-label">
+            <strong>パターンB（3科目）</strong><br>
+            「基礎」科目3つ（物理・化学・生物・地学から選択）
+          </div>
+        </label>
+      </div>
+      <div class="subj-list" id="rikaList">
+        <!-- JS で生成 -->
+      </div>
+    </div>
+
+    <button class="btn-next" onclick="goToScreen2()">必要なコースを確認する →</button>
+
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: 必要コース選択 ============ -->
+<div class="screen" id="screen2">
+  <div class="steps">
+    <div class="step-dot done" id="s1b">✓</div>
+    <div class="step-line done" id="l1b"></div>
+    <div class="step-dot active" id="s2b">2</div>
+    <div class="step-line" id="l2b"></div>
+    <div class="step-dot" id="s3b">3</div>
+  </div>
+
+  <div class="wrap">
+    <div class="my-courses-header">
+      <h2>あなたに必要なコース</h2>
+      <p>免除・合格済み科目を除いた<br>受講推奨コースです</p>
+      <div class="needed-count" id="neededCount">📚 0科目 必要</div>
+    </div>
+
+    <div class="course-list" id="courseList">
+      <!-- JS で生成 -->
+    </div>
+
+    <div class="cart-summary" id="cartSummary">
+      <div class="cart-title">🛒 選択中のコース</div>
+      <div id="cartItems"></div>
+      <div class="cart-total-row">
+        <div class="cart-total-label">月額合計</div>
+        <div><span class="cart-total-val" id="cartTotal">¥0</span><span style="font-size:11px;color:var(--muted)">/月</span></div>
+      </div>
+      <div class="cart-note">※ いつでも解約・科目追加可能。月途中の契約は日割り計算。</div>
+    </div>
+
+    <button class="btn-next" id="btnConfirm" onclick="goToScreen3()">申し込み内容を確認する →</button>
+    <div class="btn-back-link" onclick="goToScreen1()">← 科目状況に戻る</div>
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: 確認・購入 ============ -->
+<div class="screen" id="screen3">
+  <div class="steps">
+    <div class="step-dot done">✓</div>
+    <div class="step-line done"></div>
+    <div class="step-dot done">✓</div>
+    <div class="step-line done"></div>
+    <div class="step-dot active">3</div>
+  </div>
+
+  <div class="wrap">
+    <div class="confirm-hero">
+      <div class="confirm-icon">📝</div>
+      <div class="confirm-title">申し込み内容の確認</div>
+      <div class="confirm-msg">以下の内容でGAMBA高認対策コースに<br>お申し込みします。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📦 申し込みコース</div>
+      <div class="confirm-list" id="confirmList">
+        <!-- JS で生成 -->
+      </div>
+    </div>
+
+    <div class="exam-schedule">
+      <div class="exam-schedule-title">📅 目標試験日程</div>
+      <div class="exam-row"><strong>第1回</strong> 令和8年8月6日（木）・8月7日（金）</div>
+      <div class="exam-row"><strong>出願締切</strong> 令和8年5月13日（水）消印有効</div>
+      <div class="exam-row" style="margin-top:6px;"><strong>第2回</strong> 令和8年11月7日（土）・11月8日（日）</div>
+    </div>
+
+    <div class="cart-summary">
+      <div class="cart-title">💳 お支払い</div>
+      <div id="confirmCartItems"></div>
+      <div class="cart-total-row">
+        <div class="cart-total-label">月額合計</div>
+        <div><span class="cart-total-val" id="confirmTotal">¥0</span><span style="font-size:11px;color:var(--muted)">/月</span></div>
+      </div>
+      <div class="cart-note">毎月同日に自動更新。合格後はいつでも解約できます。</div>
+    </div>
+
+    <button class="btn-purchase" onclick="completePurchase()">
+      🎓 GAMBAで高認合格を目指す！
+    </button>
+    <div class="btn-back-link" onclick="goToScreen2()">← コース選択に戻る</div>
+  </div>
+</div>
+
+<script>
+// ============ データ定義 ============
+const REQUIRED_SUBJECTS = [
+  { id: 'kokugo',  name: '国語',    icon: '📖', price: 980,  tags: ['現代文','古文'] },
+  { id: 'chiri',   name: '地理',    icon: '🗺️', price: 980,  tags: ['地理総合'] },
+  { id: 'rekishi', name: '歴史',    icon: '🏛️', price: 980,  tags: ['歴史総合'] },
+  { id: 'komin',   name: '公共',    icon: '⚖️', price: 980,  tags: ['政治・経済','倫理'] },
+  { id: 'sugaku',  name: '数学',    icon: '📐', price: 1280, tags: ['数学Ⅰ'], url: 'https://realizefield.github.io/kounin-math/EF_units_table.html' },
+  { id: 'eigo',    name: '英語',    icon: '🌍', price: 1280, tags: ['リーディング','リスニング'] },
+  { id: 'joho',    name: '情報',    icon: '💻', price: 980,  tags: ['情報Ⅰ', '🆕 R8新設'], hot: true },
+];
+
+const RIKA_A = [
+  { id: 'rika_kagaku', name: '科学と人間生活', icon: '🔬', price: 980, tags: ['物理・化学・生物・地学'] },
+  { id: 'rika_base1',  name: '理科 基礎（選択1）', icon: '⚗️', price: 980, tags: ['物理基礎 / 化学基礎 / 生物基礎 / 地学基礎'] },
+];
+const RIKA_B = [
+  { id: 'rika_b1', name: '理科 基礎①', icon: '⚗️', price: 980, tags: ['物理基礎 / 化学基礎 / 生物基礎 / 地学基礎'] },
+  { id: 'rika_b2', name: '理科 基礎②', icon: '🧬', price: 980, tags: ['物理基礎 / 化学基礎 / 生物基礎 / 地学基礎'] },
+  { id: 'rika_b3', name: '理科 基礎③', icon: '🌍', price: 980, tags: ['物理基礎 / 化学基礎 / 生物基礎 / 地学基礎'] },
+];
+
+// 生徒のステータス: 'need' | 'exempt' | 'pass'
+const status = {};
+
+function getRikaSubjects() {
+  const pat = document.querySelector('input[name="rikaPattern"]:checked')?.value || 'A';
+  return pat === 'A' ? RIKA_A : RIKA_B;
+}
+
+// ============ Screen 1: 科目リスト生成 ============
+function renderRequiredList() {
+  const list = document.getElementById('requiredList');
+  list.innerHTML = REQUIRED_SUBJECTS.map(s => subjRowHTML(s)).join('');
+}
+function renderRikaList() {
+  const list = document.getElementById('rikaList');
+  list.innerHTML = getRikaSubjects().map(s => subjRowHTML(s)).join('');
+}
+function subjRowHTML(s) {
+  const st = status[s.id] || 'need';
+  const nameInner = `
+      ${s.name}
+      ${s.hot ? '<span style="font-size:10px;color:#FFAB91;margin-left:4px;">🆕 R8新設</span>' : ''}
+    `;
+  const nameHTML = s.url
+    ? `<a class="subj-name" href="${s.url}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">${nameInner}</a>`
+    : `<div class="subj-name">${nameInner}</div>`;
+  return `
+  <div class="subj-row ${st === 'need' ? 'required' : ''}" id="row_${s.id}">
+    <div class="subj-icon">${s.icon}</div>
+    ${nameHTML}
+    <div class="status-select">
+      <button class="status-btn ${st === 'need' ? 'sel-need' : ''}" onclick="setStatus('${s.id}','need')">受験</button>
+      <button class="status-btn ${st === 'exempt' ? 'sel-exempt' : ''}" onclick="setStatus('${s.id}','exempt')">免除</button>
+      <button class="status-btn ${st === 'pass' ? 'sel-pass' : ''}" onclick="setStatus('${s.id}','pass')">合格済</button>
+    </div>
+  </div>`;
+}
+function setStatus(id, st) {
+  status[id] = st;
+  renderRequiredList();
+  renderRikaList();
+}
+function updateRika() { renderRikaList(); }
+
+// ============ Screen 2: コース表示 ============
+const selectedCourses = new Set();
+
+function goToScreen2() {
+  const allSubjects = [...REQUIRED_SUBJECTS, ...getRikaSubjects()];
+  const needed = allSubjects.filter(s => (status[s.id] || 'need') === 'need');
+
+  document.getElementById('neededCount').textContent = `📚 ${needed.length}科目 必要`;
+
+  // 全選択リセット
+  selectedCourses.clear();
+  needed.forEach(s => selectedCourses.add(s.id));
+
+  const list = document.getElementById('courseList');
+  list.innerHTML = needed.map(s => courseCardHTML(s)).join('');
+  if (needed.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);font-size:14px;">
+      🎉 すべての科目が免除または合格済みです！<br>おめでとうございます。
+    </div>`;
+  }
+
+  updateCart(needed);
+  showScreen('screen2');
+}
+
+function courseCardHTML(s) {
+  return `
+  <div class="course-card selected" id="cc_${s.id}">
+    <div class="course-card-head" onclick="toggleCourse('${s.id}')">
+      <div class="course-icon" style="background:rgba(21,101,192,0.2)">${s.icon}</div>
+      <div class="course-info">
+        <div class="course-name">${s.name}</div>
+        <div class="course-meta">${s.tags.join(' · ')}</div>
+      </div>
+      <div class="course-price">
+        <div class="course-price-val">¥${s.price.toLocaleString()}</div>
+        <div class="course-price-unit">/月</div>
+      </div>
+      <div class="course-check">✓</div>
+    </div>
+    <div class="course-detail">
+      <div class="detail-chips">
+        <div class="chip">動画講義</div>
+        <div class="chip">AI演習</div>
+        <div class="chip">過去問解説</div>
+        <div class="chip">チャット質問</div>
+        ${s.hot ? '<div class="chip hot">🆕 新科目</div>' : ''}
+      </div>
+      <button class="sample-btn" onclick="alert('無料サンプル講義を開きます（準備中）')">▶ 無料サンプルを見る</button>
+    </div>
+  </div>`;
+}
+
+function toggleCourse(id) {
+  const card = document.getElementById(`cc_${id}`);
+  if (selectedCourses.has(id)) {
+    selectedCourses.delete(id);
+    card.classList.remove('selected');
+    card.querySelector('.course-check').textContent = '';
+  } else {
+    selectedCourses.add(id);
+    card.classList.add('selected');
+    card.querySelector('.course-check').textContent = '✓';
+  }
+  const allSubjects = [...REQUIRED_SUBJECTS, ...getRikaSubjects()];
+  updateCart(allSubjects);
+}
+
+function updateCart(allSubjects) {
+  const items = document.getElementById('cartItems');
+  const totalEl = document.getElementById('cartTotal');
+  const allS = [...REQUIRED_SUBJECTS, ...getRikaSubjects()];
+  const sel = allS.filter(s => selectedCourses.has(s.id));
+  const total = sel.reduce((a, s) => a + s.price, 0);
+
+  if (sel.length === 0) {
+    items.innerHTML = '<div style="font-size:13px;color:var(--muted);padding:4px 0;">コースが選択されていません</div>';
+  } else {
+    items.innerHTML = sel.map(s =>
+      `<div class="cart-row"><span>${s.icon} ${s.name}</span><span style="color:var(--gold)">¥${s.price.toLocaleString()}</span></div>`
+    ).join('');
+  }
+  totalEl.textContent = `¥${total.toLocaleString()}`;
+}
+
+// ============ Screen 3: 確認 ============
+function goToScreen3() {
+  const allS = [...REQUIRED_SUBJECTS, ...getRikaSubjects()];
+  const sel = allS.filter(s => selectedCourses.has(s.id));
+  const total = sel.reduce((a, s) => a + s.price, 0);
+
+  document.getElementById('confirmList').innerHTML = sel.map(s =>
+    `<div class="confirm-item"><div class="confirm-item-icon">${s.icon}</div><div class="confirm-item-name">${s.name}</div><div class="confirm-item-price">¥${s.price.toLocaleString()}/月</div></div>`
+  ).join('');
+  document.getElementById('confirmCartItems').innerHTML = sel.map(s =>
+    `<div class="cart-row"><span>${s.icon} ${s.name}</span><span style="color:var(--gold)">¥${s.price.toLocaleString()}</span></div>`
+  ).join('');
+  document.getElementById('confirmTotal').textContent = `¥${total.toLocaleString()}`;
+
+  showScreen('screen3');
+}
+
+function completePurchase() {
+  alert('🎉 お申し込みありがとうございます！\nGAMBAで高認合格を一緒に目指しましょう！\n\n※ 実際の決済システムと連携予定');
+}
+
+// ============ ナビゲーション ============
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goToScreen1() { showScreen('screen1'); }
+function goBack() { 
+  const active = document.querySelector('.screen.active');
+  if (active.id === 'screen2') goToScreen1();
+  else if (active.id === 'screen3') showScreen('screen2');
+}
+
+// ============ 初期化 ============
+renderRequiredList();
+renderRikaList();
+</script>
+</body>
+</html>
